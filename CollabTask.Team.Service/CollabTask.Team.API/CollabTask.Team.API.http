@@ -1,0 +1,6 @@
+@CollabTask.Team.API_HostAddress = http://localhost:5017
+
+GET {{CollabTask.Team.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

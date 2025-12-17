@@ -1,0 +1,113 @@
+using CollabTask.Todo.Application;
+using CollabTask.Todo.Infrastructure;
+using CollabTask.Shared.ServiceDiscovery;
+using CollabTask.Shared.Tracing;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Docker 环境配置（如果存在）
+if (File.Exists("appsettings.Docker.json"))
+{
+    builder.Configuration.AddJsonFile("appsettings.Docker.json", optional: true, reloadOnChange: true);
+}
+
+// 配置 Serilog
+Log.Logger = new LoggerConfiguration()
+    .ReadFrom.Configuration(builder.Configuration)
+    .Enrich.FromLogContext()
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+
+// Add services to the container
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "CollabTask Todo API",
+        Version = "v1",
+        Description = "TODO 管理服务 API"
+    });
+});
+
+// 添加应用层和基础设施层
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// 添加 Consul 服务注册和发现
+builder.Services.AddConsul(builder.Configuration);
+builder.Services.AddScoped<ServiceDiscoveryClient>();
+
+// 添加 OpenTelemetry 追踪
+builder.Services.AddOpenTelemetryTracing(builder.Configuration, "CollabTask.Todo.Service");
+
+// CORS 配置
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+var app = builder.Build();
+
+// 自动迁移数据库
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<CollabTask.Todo.Infrastructure.Data.TodoDbContext>();
+        context.Database.EnsureCreated();
+        Log.Information("Database initialized successfully");
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "An error occurred while initializing the database");
+    }
+}
+
+// Configure the HTTP request pipeline
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.UseSerilogRequestLogging();
+app.UseHttpsRedirection();
+app.UseCors();
+app.UseAuthorization();
+app.MapControllers();
+
+// 注册服务到 Consul
+app.UseConsul(builder.Configuration);
+
+// 健康检查
+app.MapGet("/health", () => Results.Ok(new 
+{ 
+    status = "healthy", 
+    service = "Todo Service",
+    timestamp = DateTime.UtcNow,
+    version = "1.0.0"
+}));
+
+try
+{
+    Log.Information("Starting Todo Service");
+    app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "Todo Service terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}

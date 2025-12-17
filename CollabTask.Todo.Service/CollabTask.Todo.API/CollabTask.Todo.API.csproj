@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="8.0.22" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageReference Include="Consul" Version="1.6.10.9" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CollabTask.Todo.Application\CollabTask.Todo.Application.csproj" />
+    <ProjectReference Include="..\CollabTask.Todo.Infrastructure\CollabTask.Todo.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.Api\CollabTask.Shared.Api.csproj" />
+    <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.ServiceDiscovery\CollabTask.Shared.ServiceDiscovery.csproj" />
+    <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.Tracing\CollabTask.Shared.Tracing.csproj" />
+  </ItemGroup>
+
+</Project>

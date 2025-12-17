@@ -1,0 +1,226 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    container_name: collabtask-sqlserver
+    platform: linux/arm64
+    user: "0:0"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Passw0rd"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  consul:
+    image: hashicorp/consul:latest
+    container_name: collabtask-consul
+    platform: linux/arm64
+    hostname: consul
+    ports:
+      - "8500:8500"
+    command: consul agent -dev -client=0.0.0.0 -bind=0.0.0.0 -node=consul
+    environment:
+      - CONSUL_BIND_INTERFACE=eth0
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8500/v1/status/leader"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: collabtask-rabbitmq
+    platform: linux/arm64
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin123
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: collabtask-jaeger
+    platform: linux/arm64
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "14268:14268"  # HTTP collector
+      - "4317:4317"    # OTLP gRPC receiver
+      - "4318:4318"    # OTLP HTTP receiver
+      - "6831:6831/udp"  # UDP agent (legacy)
+      - "6832:6832/udp"  # UDP agent (legacy)
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:16686/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: CollabTask.API.Gateway/Dockerfile
+    container_name: collabtask-api-gateway
+    platform: linux/arm64
+    ports:
+      - "5100:80"  # 使用 5100 端口，因为 5000 被系统占用
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - Consul__Address=http://consul:8500
+      - Jaeger__Host=jaeger
+      - Jaeger__OtlpPort=4317
+    depends_on:
+      - consul
+      - identity-service
+      - todo-service
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: CollabTask.Identity.Service/CollabTask.Identity.API/Dockerfile
+    container_name: collabtask-identity-service
+    platform: linux/arm64
+    ports:
+      - "5001:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - Consul__Address=http://consul:8500
+      - Service__Address=identity-service
+      - Service__Port=80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
+      - Jaeger__Host=jaeger
+      - Jaeger__OtlpPort=4317
+    depends_on:
+      - sqlserver
+      - consul
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  todo-service:
+    build:
+      context: .
+      dockerfile: CollabTask.Todo.Service/CollabTask.Todo.API/Dockerfile
+    container_name: collabtask-todo-service
+    platform: linux/arm64
+    ports:
+      - "5002:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - Consul__Address=http://consul:8500
+      - Service__Address=todo-service
+      - Service__Port=80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
+      - Jaeger__Host=jaeger
+      - Jaeger__OtlpPort=4317
+    depends_on:
+      - sqlserver
+      - consul
+      - identity-service
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  team-service:
+    build:
+      context: .
+      dockerfile: CollabTask.Team.Service/CollabTask.Team.API/Dockerfile
+    container_name: collabtask-team-service
+    platform: linux/arm64
+    ports:
+      - "5003:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - Consul__Address=http://consul:8500
+      - Service__Address=team-service
+      - Service__Port=80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
+      - Jaeger__Host=jaeger
+      - Jaeger__OtlpPort=4317
+    depends_on:
+      - sqlserver
+      - consul
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: CollabTask.Notification.Service/CollabTask.Notification.API/Dockerfile
+    container_name: collabtask-notification-service
+    platform: linux/arm64
+    ports:
+      - "5004:80"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - Consul__Address=http://consul:8500
+      - Service__Address=notification-service
+      - Service__Port=80
+      - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
+      - Jaeger__Host=jaeger
+      - Jaeger__OtlpPort=4317
+    depends_on:
+      - sqlserver
+      - consul
+      - rabbitmq
+    networks:
+      - collabtask-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:80/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+networks:
+  collabtask-network:
+    driver: bridge
+
+volumes:
+  sqlserver-data:
