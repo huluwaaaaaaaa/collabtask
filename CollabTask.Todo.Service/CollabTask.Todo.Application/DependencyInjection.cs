@@ -1,5 +1,6 @@
 using System.Reflection;
 using CollabTask.Todo.Application.Mappings;
+using CollabTask.Todo.Application.Services;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,6 +22,9 @@ public static class DependencyInjection
 
         // FluentValidation
         services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
+
+        // 异步任务服务（类似Java的CompletableFuture）
+        services.AddSingleton<IAsyncTaskService, AsyncTaskService>();
 
         return services;
     }

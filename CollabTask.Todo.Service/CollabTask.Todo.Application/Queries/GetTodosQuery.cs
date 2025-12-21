@@ -10,6 +10,7 @@ namespace CollabTask.Todo.Application.Queries;
 public class GetTodosQuery : IRequest<PagedResultDto<TodoDto>>
 {
     public Guid? UserId { get; set; }
+    public Guid? TeamId { get; set; }
     public TodoStatus? Status { get; set; }
     public DateTime? DueDateFrom { get; set; }
     public DateTime? DueDateTo { get; set; }

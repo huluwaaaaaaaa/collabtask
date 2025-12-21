@@ -24,6 +24,7 @@ public class GetTodosQueryHandler : IRequestHandler<GetTodosQuery, PagedResultDt
     {
         var todos = await _repository.GetTodosAsync(
             userId: request.UserId,
+            teamId: request.TeamId,
             status: request.Status,
             dueDateFrom: request.DueDateFrom,
             dueDateTo: request.DueDateTo,
@@ -36,6 +37,7 @@ public class GetTodosQueryHandler : IRequestHandler<GetTodosQuery, PagedResultDt
 
         var totalCount = await _repository.GetCountAsync(
             userId: request.UserId,
+            teamId: request.TeamId,
             status: request.Status,
             dueDateFrom: request.DueDateFrom,
             dueDateTo: request.DueDateTo,

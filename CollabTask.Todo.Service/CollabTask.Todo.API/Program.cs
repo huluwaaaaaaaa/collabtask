@@ -2,6 +2,7 @@ using CollabTask.Todo.Application;
 using CollabTask.Todo.Infrastructure;
 using CollabTask.Shared.ServiceDiscovery;
 using CollabTask.Shared.Tracing;
+using CollabTask.Shared.Configuration;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,17 @@ var builder = WebApplication.CreateBuilder(args);
 if (File.Exists("appsettings.Docker.json"))
 {
     builder.Configuration.AddJsonFile("appsettings.Docker.json", optional: true, reloadOnChange: true);
+}
+
+// 添加Consul配置中心支持（可选，如果Consul不可用会降级到本地配置）
+var consulAddress = builder.Configuration["Consul:Address"] ?? "http://localhost:8500";
+var useConsulConfig = builder.Configuration.GetValue<bool>("Consul:UseConfigCenter", false);
+if (useConsulConfig)
+{
+    // 使用服务特定的配置前缀：todo-service
+    var serviceId = builder.Configuration["Service:Id"] ?? "todo-service";
+    var configPrefix = $"services/{serviceId}";
+    builder.Configuration.AddConsulConfiguration(consulAddress, configPrefix, optional: true);
 }
 
 // 配置 Serilog

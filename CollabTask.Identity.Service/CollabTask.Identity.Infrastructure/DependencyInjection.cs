@@ -3,10 +3,12 @@ using CollabTask.Identity.Domain.Interfaces;
 using CollabTask.Identity.Infrastructure.Data;
 using CollabTask.Identity.Infrastructure.Repositories;
 using CollabTask.Identity.Infrastructure.Services;
+using CollabTask.Shared.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 
 namespace CollabTask.Identity.Infrastructure;
@@ -20,8 +22,8 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // 数据库配置
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        // 数据库配置 - 使用优化的连接字符串（包含连接池配置）
+        var connectionString = DatabaseConfiguration.GetOptimizedConnectionString(configuration);
         services.AddDbContext<IdentityDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
@@ -32,7 +34,9 @@ public static class DependencyInjection
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorNumbersToAdd: null);
-                }));
+                    sqlOptions.CommandTimeout(30);
+                }),
+            ServiceLifetime.Scoped);
 
         // 仓储注册
         services.AddScoped<IUserRepository, UserRepository>();

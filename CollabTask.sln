@@ -1,4 +1,4 @@
-﻿
+
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
@@ -20,6 +20,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Shared.Domain", "CollabTask.Shared\CollabTask.Shared.Domain\CollabTask.Shared.Domain.csproj", "{36DA716B-2BA5-4EF7-AB60-46E3884A93D5}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Shared.Api", "CollabTask.Shared\CollabTask.Shared.Api\CollabTask.Shared.Api.csproj", "{D3000ED9-87EF-44CB-BD34-09388705140B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Shared.Configuration", "CollabTask.Shared\CollabTask.Shared.Configuration\CollabTask.Shared.Configuration.csproj", "{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{4B5054EE-74E1-41C4-8DE8-3C8D2BA88217}"
 EndProject
@@ -65,6 +67,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Shared.ServiceDi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Shared.Tracing", "CollabTask.Shared\CollabTask.Shared.Tracing\CollabTask.Shared.Tracing.csproj", "{B647048B-090E-4311-A715-119A98AB9595}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Identity.UnitTests", "tests\CollabTask.Identity.UnitTests\CollabTask.Identity.UnitTests.csproj", "{84F1AD6B-A76D-42DB-8061-2B9193E24620}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Team.UnitTests", "tests\CollabTask.Team.UnitTests\CollabTask.Team.UnitTests.csproj", "{7D5F4C7A-D3F8-4C4A-B665-985B8EE1044D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CollabTask.Notification.UnitTests", "tests\CollabTask.Notification.UnitTests\CollabTask.Notification.UnitTests.csproj", "{1477BBCE-BCC1-4C2E-9412-26DAE35E676E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -82,6 +90,10 @@ Global
 		{D3000ED9-87EF-44CB-BD34-09388705140B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D3000ED9-87EF-44CB-BD34-09388705140B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D3000ED9-87EF-44CB-BD34-09388705140B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}.Release|Any CPU.Build.0 = Release|Any CPU
 		{1D613007-2E54-4F66-8A00-CCA8F3139A87}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{1D613007-2E54-4F66-8A00-CCA8F3139A87}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{1D613007-2E54-4F66-8A00-CCA8F3139A87}.Release|Any CPU.ActiveCfg = Release|Any CPU
@@ -166,6 +178,18 @@ Global
 		{B647048B-090E-4311-A715-119A98AB9595}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B647048B-090E-4311-A715-119A98AB9595}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B647048B-090E-4311-A715-119A98AB9595}.Release|Any CPU.Build.0 = Release|Any CPU
+		{84F1AD6B-A76D-42DB-8061-2B9193E24620}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{84F1AD6B-A76D-42DB-8061-2B9193E24620}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{84F1AD6B-A76D-42DB-8061-2B9193E24620}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{84F1AD6B-A76D-42DB-8061-2B9193E24620}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7D5F4C7A-D3F8-4C4A-B665-985B8EE1044D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7D5F4C7A-D3F8-4C4A-B665-985B8EE1044D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7D5F4C7A-D3F8-4C4A-B665-985B8EE1044D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7D5F4C7A-D3F8-4C4A-B665-985B8EE1044D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1477BBCE-BCC1-4C2E-9412-26DAE35E676E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1477BBCE-BCC1-4C2E-9412-26DAE35E676E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1477BBCE-BCC1-4C2E-9412-26DAE35E676E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1477BBCE-BCC1-4C2E-9412-26DAE35E676E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{9D5F353C-4DA8-4F26-AFB6-C798768C73BE} = {3F615FEB-8D48-4661-9337-C54AD54B31F8}
@@ -191,5 +215,8 @@ Global
 		{56B177D8-0712-4321-9A78-61DDD1E7C298} = {FC4BD90D-3BED-4E86-BB63-B97A01CF80D4}
 		{EFCFD0B8-DCC6-47E0-8A56-C1FAADC78B39} = {76702212-6DC0-4629-92F9-46F5FEFB5A60}
 		{B647048B-090E-4311-A715-119A98AB9595} = {76702212-6DC0-4629-92F9-46F5FEFB5A60}
+		{84F1AD6B-A76D-42DB-8061-2B9193E24620} = {4B5054EE-74E1-41C4-8DE8-3C8D2BA88217}
+		{7D5F4C7A-D3F8-4C4A-B665-985B8EE1044D} = {4B5054EE-74E1-41C4-8DE8-3C8D2BA88217}
+		{1477BBCE-BCC1-4C2E-9412-26DAE35E676E} = {4B5054EE-74E1-41C4-8DE8-3C8D2BA88217}
 	EndGlobalSection
 EndGlobal

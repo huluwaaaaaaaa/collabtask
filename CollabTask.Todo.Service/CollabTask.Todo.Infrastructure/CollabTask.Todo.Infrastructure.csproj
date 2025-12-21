@@ -5,6 +5,7 @@
     <ProjectReference Include="..\CollabTask.Todo.Domain\CollabTask.Todo.Domain.csproj" />
     <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.Domain\CollabTask.Shared.Domain.csproj" />
     <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.ServiceDiscovery\CollabTask.Shared.ServiceDiscovery.csproj" />
+    <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.Configuration\CollabTask.Shared.Configuration.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -18,8 +19,6 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="MassTransit" Version="8.3.0" />
-    <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.0" />
     <PackageReference Include="Serilog.AspNetCore" Version="8.0.3" />
   </ItemGroup>
 

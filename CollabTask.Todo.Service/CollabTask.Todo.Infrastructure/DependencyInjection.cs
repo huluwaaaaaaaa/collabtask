@@ -3,6 +3,7 @@ using CollabTask.Todo.Infrastructure.Data;
 using CollabTask.Todo.Infrastructure.Repositories;
 using CollabTask.Todo.Infrastructure.Services;
 using CollabTask.Shared.ServiceDiscovery;
+using CollabTask.Shared.Configuration;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,8 +19,8 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        // 数据库配置
-        var connectionString = configuration.GetConnectionString("DefaultConnection");
+        // 数据库配置 - 使用优化的连接字符串（包含连接池配置）
+        var connectionString = DatabaseConfiguration.GetOptimizedConnectionString(configuration);
         services.AddDbContext<TodoDbContext>(options =>
             options.UseSqlServer(
                 connectionString,
@@ -30,7 +31,9 @@ public static class DependencyInjection
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorNumbersToAdd: null);
-                }));
+                    sqlOptions.CommandTimeout(30);
+                }),
+            ServiceLifetime.Scoped);
 
         // 仓储注册
         services.AddScoped<ITodoRepository, TodoRepository>();

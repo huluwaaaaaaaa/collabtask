@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CollabTask.Identity.Domain\CollabTask.Identity.Domain.csproj" />
     <ProjectReference Include="..\CollabTask.Identity.Application\CollabTask.Identity.Application.csproj" />
+    <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.Configuration\CollabTask.Shared.Configuration.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,7 +1,17 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\CollabTask.Notification.Domain\CollabTask.Notification.Domain.csproj" />
+    <ProjectReference Include="..\CollabTask.Notification.Application\CollabTask.Notification.Application.csproj" />
+    <ProjectReference Include="..\..\CollabTask.Shared\CollabTask.Shared.Configuration\CollabTask.Shared.Configuration.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.11" />
+    <PackageReference Include="MassTransit" Version="8.3.0" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.3.0" />
   </ItemGroup>
 
   <PropertyGroup>

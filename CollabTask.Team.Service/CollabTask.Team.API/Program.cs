@@ -1,5 +1,8 @@
+using CollabTask.Team.Application;
+using CollabTask.Team.Infrastructure;
 using CollabTask.Shared.ServiceDiscovery;
 using CollabTask.Shared.Tracing;
+using CollabTask.Shared.Configuration;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,6 +11,17 @@ var builder = WebApplication.CreateBuilder(args);
 if (File.Exists("appsettings.Docker.json"))
 {
     builder.Configuration.AddJsonFile("appsettings.Docker.json", optional: true, reloadOnChange: true);
+}
+
+// 添加Consul配置中心支持（可选，如果Consul不可用会降级到本地配置）
+var consulAddress = builder.Configuration["Consul:Address"] ?? "http://localhost:8500";
+var useConsulConfig = builder.Configuration.GetValue<bool>("Consul:UseConfigCenter", false);
+if (useConsulConfig)
+{
+    // 使用服务特定的配置前缀：team-service
+    var serviceId = builder.Configuration["Service:Id"] ?? "team-service";
+    var configPrefix = $"services/{serviceId}";
+    builder.Configuration.AddConsulConfiguration(consulAddress, configPrefix, optional: true);
 }
 
 // 配置 Serilog
@@ -31,6 +45,10 @@ builder.Services.AddSwaggerGen(c =>
     });
 });
 
+// 添加应用层和基础设施层
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
 // 添加 Consul 服务注册
 builder.Services.AddConsul(builder.Configuration);
 
@@ -49,6 +67,22 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+// 自动迁移数据库
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<CollabTask.Team.Infrastructure.Data.TeamDbContext>();
+        context.Database.EnsureCreated();
+        Log.Information("Database initialized successfully");
+    }
+    catch (Exception ex)
+    {
+        Log.Error(ex, "An error occurred while initializing the database");
+    }
+}
 
 // Configure the HTTP request pipeline
 if (app.Environment.IsDevelopment())

@@ -41,3 +41,4 @@ src/
 tests/
 docs/**
 scripts/
+.DS_Store

@@ -11,6 +11,7 @@ public interface ITodoRepository
     Task<List<Entities.Todo>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
     Task<List<Entities.Todo>> GetTodosAsync(
         Guid? userId = null,
+        Guid? teamId = null,
         Entities.TodoStatus? status = null,
         DateTime? dueDateFrom = null,
         DateTime? dueDateTo = null,
@@ -22,6 +23,7 @@ public interface ITodoRepository
         CancellationToken cancellationToken = default);
     Task<int> GetCountAsync(
         Guid? userId = null,
+        Guid? teamId = null,
         Entities.TodoStatus? status = null,
         DateTime? dueDateFrom = null,
         DateTime? dueDateTo = null,

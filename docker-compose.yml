@@ -96,6 +96,8 @@ services:
       - consul
       - identity-service
       - todo-service
+      - team-service
+      - notification-service
     networks:
       - collabtask-network
     healthcheck:
@@ -116,6 +118,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - Consul__Address=http://consul:8500
+      - Consul__UseConfigCenter=true
       - Service__Address=identity-service
       - Service__Port=80
       - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
@@ -144,6 +147,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - Consul__Address=http://consul:8500
+      - Consul__UseConfigCenter=true
       - Service__Address=todo-service
       - Service__Port=80
       - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
@@ -153,6 +157,7 @@ services:
       - sqlserver
       - consul
       - identity-service
+      - team-service
     networks:
       - collabtask-network
     healthcheck:
@@ -173,6 +178,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - Consul__Address=http://consul:8500
+      - Consul__UseConfigCenter=true
       - Service__Address=team-service
       - Service__Port=80
       - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
@@ -201,6 +207,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - Consul__Address=http://consul:8500
+      - Consul__UseConfigCenter=true
       - Service__Address=notification-service
       - Service__Port=80
       - ConnectionStrings__DefaultConnection=Server=sqlserver,1433;Database=CollabTaskDb;User Id=sa;Password=YourStrong@Passw0rd;TrustServerCertificate=True;MultipleActiveResultSets=true
@@ -209,7 +216,6 @@ services:
     depends_on:
       - sqlserver
       - consul
-      - rabbitmq
     networks:
       - collabtask-network
     healthcheck:

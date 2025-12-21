@@ -35,6 +35,7 @@ public class TodoRepository : ITodoRepository
 
     public async Task<List<Entities.Todo>> GetTodosAsync(
         Guid? userId = null,
+        Guid? teamId = null,
         Entities.TodoStatus? status = null,
         DateTime? dueDateFrom = null,
         DateTime? dueDateTo = null,
@@ -50,6 +51,9 @@ public class TodoRepository : ITodoRepository
         // 过滤
         if (userId.HasValue)
             query = query.Where(t => t.UserId == userId.Value);
+
+        if (teamId.HasValue)
+            query = query.Where(t => t.TeamId == teamId.Value);
 
         if (status.HasValue)
             query = query.Where(t => t.Status == status.Value);
@@ -93,6 +97,7 @@ public class TodoRepository : ITodoRepository
 
     public async Task<int> GetCountAsync(
         Guid? userId = null,
+        Guid? teamId = null,
         Entities.TodoStatus? status = null,
         DateTime? dueDateFrom = null,
         DateTime? dueDateTo = null,
@@ -103,6 +108,9 @@ public class TodoRepository : ITodoRepository
 
         if (userId.HasValue)
             query = query.Where(t => t.UserId == userId.Value);
+
+        if (teamId.HasValue)
+            query = query.Where(t => t.TeamId == teamId.Value);
 
         if (status.HasValue)
             query = query.Where(t => t.Status == status.Value);
